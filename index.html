@@ -378,6 +378,16 @@ body[data-view=home] #homeMenuBtn{display:flex}
 
 
 .member-class-item:last-child{border-bottom:0!important}.member-class-item .btn{white-space:nowrap}
+
+/* پنل اعضای مدرسه با ساختار مشابه پنل مدیریت */
+.member-dashboard-topbar{display:flex;align-items:center;gap:14px;margin:4px 0 18px;position:relative}
+.member-school-heading{font-size:clamp(1.45rem,4vw,2rem);font-weight:800;line-height:1.5;color:var(--text);flex:1;text-align:right}
+.member-drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:1000}
+.member-drawer{position:fixed;z-index:1001;top:0;bottom:0;right:0;width:min(300px,85vw);padding:18px;background:var(--surface,#fff);box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;direction:rtl}
+.member-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 18px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.member-drawer-head button{border:0;background:transparent;font-size:1.7rem;cursor:pointer;color:inherit}
+.member-drawer-item{display:flex;align-items:center;gap:12px;text-align:right;width:100%;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.member-drawer-item:hover,.member-drawer-item.active{background:var(--surface-2);color:var(--accent)}
 </style>
 </head>
 <body data-view="home">
@@ -796,13 +806,19 @@ body[data-view=home] #homeMenuBtn{display:flex}
         <button class="btn primary" id="memberLoginBtn" type="submit" style="width:100%">ورود</button>
       </form>
       <div id="memberDetails" hidden>
-        <nav class="member-account-nav" aria-label="منوی حساب کاربری" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">
-          <button class="btn sm" id="memberHomeTab" type="button">صفحه اصلی</button>
-          <button class="btn sm" id="memberSettingsTab" type="button">تنظیمات</button>
-          <button class="btn sm" id="memberLogoutBtn" type="button">خروج</button>
-        </nav>
+        <div class="member-dashboard-topbar">
+          <button class="menubtn" id="memberMenuBtn" type="button" aria-label="باز کردن منو" aria-expanded="false"><i class="ico" data-i="menu"></i></button>
+          <div class="member-school-heading" id="memberSchoolHeading">نام مدرسه</div>
+        </div>
+        <div class="member-drawer-backdrop" id="memberDrawerBackdrop" hidden></div>
+        <aside class="member-drawer" id="memberDrawer" hidden aria-label="منوی حساب کاربری">
+          <div class="member-drawer-head"><b>Neduca</b><button type="button" id="memberDrawerClose" aria-label="بستن منو">×</button></div>
+          <button type="button" class="member-drawer-item active" id="memberHomeTab"><i class="ico" data-i="home"></i>صفحه اصلی</button>
+          <button type="button" class="member-drawer-item" id="memberSettingsTab"><i class="ico" data-i="settings"></i>تنظیمات</button>
+          <button type="button" class="member-drawer-item" id="memberLogoutBtn"><i class="ico" data-i="logout"></i>خروج از حساب</button>
+        </aside>
         <section id="memberHomePanel">
-          <div class="subcard"><div class="prow"><span>نام و نام خانوادگی</span><b id="memberFullName"></b></div><div class="prow"><span>نام مدرسه</span><b id="memberSchoolName"></b></div><div class="prow"><span>نقش</span><b id="memberRole"></b></div><div class="prow" id="memberGradeRow" hidden><span>پایه تحصیلی</span><b id="memberGrade"></b></div></div>
+          <div class="subcard"><div class="prow"><span>نام و نام خانوادگی</span><b id="memberFullName"></b></div><div class="prow"><span>نقش</span><b id="memberRole"></b></div><div class="prow" id="memberGradeRow" hidden><span>پایه تحصیلی</span><b id="memberGrade"></b></div></div>
           <section id="memberClassesWrap" class="subcard" hidden style="margin-top:12px">
             <div id="memberClassesTitle" style="font-weight:800;margin-bottom:10px">کلاس‌های اختصاص‌یافته</div>
             <div id="memberClasses"></div>
@@ -1494,6 +1510,7 @@ function renderMemberPortal(token){
       const schoolName=data?.school?.name;
       if(!schoolName) throw new Error('نام مدرسه برای این لینک پیدا نشد');
       $('#memberSchoolLabel').textContent=schoolName;
+      $('#memberSchoolHeading').textContent=schoolName;
       loginBtn.disabled=false;
     })
     .catch(err=>{
@@ -1532,9 +1549,12 @@ function renderMemberPortal(token){
       });
       $('#memberAccountMsg').textContent='';
       $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true;
-      $('#memberHomeTab').onclick=()=>{ $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true; };
-      $('#memberSettingsTab').onclick=()=>{ $('#memberHomePanel').hidden=true; $('#memberSettingsPanel').hidden=false; };
-      $('#memberLogoutBtn').onclick=()=>{ $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberStudentClassAction').hidden=true; $('#memberGradeRow').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
+      const closeMemberDrawer=()=>{ $('#memberDrawer').hidden=true; $('#memberDrawerBackdrop').hidden=true; $('#memberMenuBtn').setAttribute('aria-expanded','false'); };
+      $('#memberMenuBtn').onclick=()=>{ $('#memberDrawer').hidden=false; $('#memberDrawerBackdrop').hidden=false; $('#memberMenuBtn').setAttribute('aria-expanded','true'); };
+      $('#memberDrawerClose').onclick=closeMemberDrawer; $('#memberDrawerBackdrop').onclick=closeMemberDrawer;
+      $('#memberHomeTab').onclick=()=>{ $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true; $('#memberHomeTab').classList.add('active'); $('#memberSettingsTab').classList.remove('active'); closeMemberDrawer(); };
+      $('#memberSettingsTab').onclick=()=>{ $('#memberHomePanel').hidden=true; $('#memberSettingsPanel').hidden=false; $('#memberSettingsTab').classList.add('active'); $('#memberHomeTab').classList.remove('active'); closeMemberDrawer(); };
+      $('#memberLogoutBtn').onclick=()=>{ closeMemberDrawer(); $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberStudentClassAction').hidden=true; $('#memberGradeRow').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
       $('#memberLoginForm').hidden=true; $('#memberDetails').hidden=false;
     }catch(err){$('#memberLoginErr').textContent=err.message||'ورود انجام نشد. دوباره تلاش کنید.';}
     finally{btn.disabled=false;btn.textContent='ورود';}
