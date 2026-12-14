@@ -376,6 +376,8 @@ body[data-view=home] #homeMenuBtn{display:flex}
 @keyframes nevaSpin{to{transform:rotate(360deg)}}@keyframes nevaPulse{to{opacity:.25;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){#nevaLoading *{animation:none!important;transition:none!important}}
 
+
+.member-class-item:last-child{border-bottom:0!important}.member-class-item .btn{white-space:nowrap}
 </style>
 </head>
 <body data-view="home">
@@ -794,7 +796,7 @@ body[data-view=home] #homeMenuBtn{display:flex}
         <button class="btn primary" id="memberLoginBtn" type="submit" style="width:100%">ورود</button>
       </form>
       <div id="memberDetails" hidden>
-        <div class="subcard"><div class="prow"><span>نام و نام خانوادگی</span><b id="memberFullName"></b></div><div class="prow"><span>نام مدرسه</span><b id="memberSchoolName"></b></div><div class="prow"><span>نقش</span><b id="memberRole"></b></div></div>
+        <div class="subcard"><div class="prow"><span>نام و نام خانوادگی</span><b id="memberFullName"></b></div><div class="prow"><span>نام مدرسه</span><b id="memberSchoolName"></b></div><div class="prow"><span>نقش</span><b id="memberRole"></b></div><div class="prow" id="memberGradeRow" hidden><span>پایه تحصیلی</span><b id="memberGrade"></b></div></div>
         <section id="memberClassesWrap" class="subcard" hidden style="margin-top:12px">
           <div style="font-weight:800;margin-bottom:10px">کلاس‌های اختصاص‌یافته</div>
           <div id="memberClasses"></div>
@@ -1272,7 +1274,11 @@ function showHm(name) {
   document.querySelectorAll('#homeMenu .hm-view').forEach(el => { el.hidden = el.dataset.hm !== name; });
   if (name === 'feedback') renderHmFeedback();
   if (name === 'contact') renderHmContact();
-  if (name === 'main') $('#hmJoinTxt').textContent = state.loggedIn ? 'پروفایل من' : 'ورود یا ثبت‌نام';
+  if (name === 'main') {
+    const schoolLink = /^#school=/i.test(location.hash);
+    $('#hmJoin').hidden = schoolLink;
+    $('#hmJoinTxt').textContent = state.loggedIn ? 'پروفایل من' : 'ورود یا ثبت‌نام';
+  }
   document.getElementById('homeMenuPanel').scrollTop = 0;
 }
 $('#homeMenuBtn').onclick = e => { e.stopPropagation(); setHomeMenu(document.getElementById('homeMenu').hidden); };
@@ -1480,21 +1486,41 @@ function renderMemberPortal(token){
       const {data,error}=await supabaseClient.functions.invoke('roomino-members',{body:{action:'login',school_token:activeMemberToken,national_id:nid}});
       if(error) throw error; if(data?.error) throw new Error(data.error); const m=data.member;
       $('#memberFullName').textContent=m.full_name; $('#memberSchoolName').textContent=m.school_name; $('#memberRole').textContent=roleLabels[m.role]||'عضو';
-      const assignedClasses = Array.isArray(m.classes) ? m.classes : [];
+      const assignedClasses = Array.isArray(m.classes) ? m.classes : (m.class ? [m.class] : []);
       const classesWrap = $('#memberClassesWrap');
-      if (m.role === 'teacher') {
-        $('#memberClasses').innerHTML = assignedClasses.length
-          ? '<ul style="margin:0;padding:0 20px 0 0;display:grid;gap:8px">' + assignedClasses.map(c => `<li>${esc(c.name || 'کلاس بدون نام')}</li>`).join('') + '</ul>'
-          : '<p class="empty" style="margin:0">هنوز کلاسی به این معلم اختصاص داده نشده است.</p>';
-        classesWrap.hidden = false;
+      const grade = m.grade || m.grade_name || m.base || '';
+      $('#memberGrade').textContent = grade;
+      $('#memberGradeRow').hidden = !grade;
+      if (m.role === 'student' && assignedClasses.length) {
+        $('#memberClassesWrap').querySelector('div').textContent = 'کلاس دانش‌آموز';
       } else {
-        $('#memberClasses').innerHTML = ''; classesWrap.hidden = true;
+        $('#memberClassesWrap').querySelector('div').textContent = 'کلاس‌های اختصاص‌یافته';
       }
+      $('#memberClasses').innerHTML = assignedClasses.length
+        ? assignedClasses.map((c, i) => `<div class="member-class-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line, #eee)"><b>${esc(c.name || 'کلاس بدون نام')}</b><button class="btn sm primary" type="button" data-member-enter="${esc(c.id || '')}" data-member-class-name="${esc(c.name || 'کلاس')}">ورود به کلاس</button></div>`).join('')
+        : '<p class="empty" style="margin:0">هنوز کلاسی برای این حساب ثبت نشده است.</p>';
+      classesWrap.hidden = false;
+      $('#memberClasses').querySelectorAll('[data-member-enter]').forEach(button => {
+        button.addEventListener('click', () => {
+          const classId = button.dataset.memberEnter;
+          const className = button.dataset.memberClassName;
+          if (!classId) {
+            $('#memberLoginErr').textContent = 'شناسه کلاس از سرور دریافت نشد؛ برای فعال‌سازی ورود، پاسخ roomino-members باید شناسه کلاس را برگرداند.';
+            return;
+          }
+          // Existing online room is currently disabled and is a demo room, not a school/class-specific room.
+          if (!CONFIG.classRoomEnabled) {
+            $('#memberLoginErr').textContent = `کلاس «${className}» شناسایی شد؛ اما اتاق آنلاین اختصاصی کلاس هنوز در نسخه فعلی فعال و به این شناسه متصل نشده است.`;
+            return;
+          }
+          $('#memberLoginErr').textContent = `اتاق عمومی فعلی به کلاس «${className}» متصل نیست؛ برای جلوگیری از ورود اشتباه، ورود انجام نشد.`;
+        });
+      });
       $('#memberLoginForm').hidden=true; $('#memberDetails').hidden=false;
     }catch(err){$('#memberLoginErr').textContent=err.message||'ورود انجام نشد. دوباره تلاش کنید.';}
     finally{btn.disabled=false;btn.textContent='ورود';}
   };
-  $('#memberAgainBtn').onclick=()=>{ $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
+  $('#memberAgainBtn').onclick=()=>{ $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberGradeRow').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
 }
 
 /* ---------- دانش‌آموزان هر کلاس ---------- */
