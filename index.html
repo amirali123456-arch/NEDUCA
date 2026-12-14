@@ -183,6 +183,12 @@ body[data-view=home] #homeMenuBtn{display:flex}
 .menu.menu-right{justify-content:flex-end}
 .menu.menu-right .menu-panel{margin-left:auto;margin-right:0;border-right:0;border-left:1px solid var(--border-strong);animation:menuSlideR .22s ease}
 @keyframes menuSlideR{from{transform:translateX(28px);opacity:.7}to{transform:translateX(0);opacity:1}}
+/* همسان‌سازی منوی اصلی با منوهای مدیر و اعضا */
+#homeMenu .menu-panel{width:min(430px,88vw);padding:24px 20px 28px;border-radius:0;}
+#homeMenu .menu-head{padding:8px 2px 22px;margin-bottom:22px;}
+#homeMenu .hm-view>button{min-height:54px;}
+#homeMenu .hm-view>button small{font-size:.75rem;}
+
 .menu .hm-back{width:auto;padding:8px 10px;margin-bottom:14px;font-size:.85rem;color:var(--muted)}
 .hm-title{font-size:1.05rem;font-weight:600;margin:0 4px 12px}
 .hm-text{font-size:.875rem;line-height:2;color:var(--text);margin:0 4px 12px}
@@ -380,14 +386,24 @@ body[data-view=home] #homeMenuBtn{display:flex}
 .member-class-item:last-child{border-bottom:0!important}.member-class-item .btn{white-space:nowrap}
 
 /* پنل اعضای مدرسه با ساختار مشابه پنل مدیریت */
-.member-dashboard-topbar{display:flex;align-items:center;gap:14px;margin:4px 0 18px;position:relative}
+.member-dashboard-topbar{display:flex;align-items:center;gap:14px;margin:4px 0 18px;position:relative;padding-top:48px}
 .member-school-heading{font-size:clamp(1.45rem,4vw,2rem);font-weight:800;line-height:1.5;color:var(--text);flex:1;text-align:right}
 .member-drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:1000}
-.member-drawer{position:fixed;z-index:1001;top:0;bottom:0;right:0;width:min(300px,85vw);padding:18px;background:var(--surface,#fff);box-shadow:0 10px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;direction:rtl}
+.member-drawer{position:fixed;z-index:1001;top:0;bottom:0;left:0;right:auto;width:min(430px,88vw);padding:24px 20px 28px;background:var(--surface,#fff);box-shadow:18px 0 55px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:5px;direction:rtl;border-left:1px solid var(--border-strong)}
 .member-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 18px;margin-bottom:8px;border-bottom:1px solid var(--border)}
+.member-drawer-brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.05rem}
+.member-drawer-brand img{width:42px;height:42px;object-fit:contain;border-radius:10px}
+#memberMenuBtn{position:fixed;top:14px;left:14px;z-index:900;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+#memberLogoutBtn{color:#dc2626!important;background:rgba(220,38,38,.07)!important;border:1px solid rgba(220,38,38,.25)!important;margin-top:12px}
+#memberLogoutBtn .ico{color:#dc2626!important}
+#memberLogoutBtn:hover{background:rgba(220,38,38,.14)!important}
 .member-drawer-head button{border:0;background:transparent;font-size:1.7rem;cursor:pointer;color:inherit}
-.member-drawer-item{display:flex;align-items:center;gap:12px;text-align:right;width:100%;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
-.member-drawer-item:hover,.member-drawer-item.active{background:var(--surface-2);color:var(--accent)}
+.member-drawer-item{display:flex;align-items:center;gap:12px;text-align:right;width:100%;padding:14px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--text);font:inherit;font-size:.98rem;cursor:pointer;transition:background .18s,border-color .18s}
+.member-drawer-item:hover,.member-drawer-item.active{background:var(--neutral-bg);border-color:var(--border);color:var(--text)}
+.member-drawer-item .ico{font-size:1.25rem;color:var(--accent)}
+.member-drawer-item small{margin-right:auto;color:var(--muted);font-size:.75rem}
+.member-drawer .menu-caption{font-size:.76rem;color:var(--muted);margin:0 4px 10px}
+.member-drawer .menu-foot{margin-top:auto;padding:18px 8px 4px;border-top:1px solid var(--border);color:var(--muted);font-size:.78rem}
 </style>
 </head>
 <body data-view="home">
@@ -414,14 +430,14 @@ body[data-view=home] #homeMenuBtn{display:flex}
     </div>
 
     <div class="hm-view" data-hm="main">
-      <p class="menu-caption">درباره‌ی Neduca</p>
-      <button type="button" data-hm-go="about"><i class="ico" data-i="mark"></i><span>درباره ما</span></button>
-      <button type="button" data-hm-go="feedback"><i class="ico" data-i="pen"></i><span>نظرات کاربران</span></button>
-      <button type="button" data-hm-go="faq"><i class="ico" data-i="hand"></i><span>سوالات متداول</span></button>
-      <button type="button" data-hm-go="contact"><i class="ico" data-i="send"></i><span>ارتباط با ما</span></button>
-      <p class="menu-caption" style="margin-top:22px">دسترسی سریع</p>
-      <button type="button" id="hmPlans"><i class="ico" data-i="crown"></i><span>اشتراک‌ها</span></button>
-      <button type="button" id="hmJoin"><i class="ico" data-i="users"></i><span id="hmJoinTxt">ورود یا ثبت‌نام</span></button>
+      <p class="menu-caption">دسترسی سریع</p>
+      <button type="button" data-hm-go="about"><i class="ico" data-i="mark"></i><span>درباره ما</span><small>آشنایی با Neduca</small></button>
+      <button type="button" data-hm-go="feedback"><i class="ico" data-i="pen"></i><span>نظرات کاربران</span><small>دیدگاه‌ها و پیشنهادها</small></button>
+      <button type="button" data-hm-go="faq"><i class="ico" data-i="hand"></i><span>سوالات متداول</span><small>پاسخ پرسش‌های رایج</small></button>
+      <button type="button" data-hm-go="contact"><i class="ico" data-i="send"></i><span>ارتباط با ما</span><small>راه‌های تماس و پشتیبانی</small></button>
+      <p class="menu-caption" style="margin-top:22px">حساب کاربری و خدمات</p>
+      <button type="button" id="hmPlans"><i class="ico" data-i="crown"></i><span>اشتراک‌ها</span><small>مشاهده طرح‌ها</small></button>
+      <button type="button" id="hmJoin"><i class="ico" data-i="users"></i><span id="hmJoinTxt">ورود یا ثبت‌نام</span><small>ورود به حساب مدرسه</small></button>
       <div class="menu-foot">سامانه‌ی فارسی مدیریت مدرسه و آموزشگاه<br><b style="color:var(--accent);direction:ltr;display:inline-block">Neduca</b></div>
     </div>
 
@@ -751,6 +767,16 @@ body[data-view=home] #homeMenuBtn{display:flex}
       <h1 style="font-size:1.5rem;font-weight:500;margin:0">معلم‌ها</h1>
       <button class="btn sm primary" type="button" id="addTeacherBtn"><i class="ico" data-i="plus"></i>افزودن معلم</button>
     </div>
+    <div class="card" id="teacherImportCard" style="margin-bottom:14px">
+      <div class="cls-h"><b>وارد کردن معلم‌ها از فایل اکسل</b><button class="btn sm" type="button" id="teacherTplBtn"><i class="ico" data-i="download"></i>فایل نمونه</button></div>
+      <label class="drop" id="teacherDrop" for="teacherImpFile">
+        <i class="ico" data-i="upload"></i>
+        <span><b>فایل اکسل را اینجا رها کنید</b> یا برای انتخاب بزنید</span>
+        <small>xlsx، xls یا csv · ستون‌ها: نام و نام خانوادگی، کد ملی</small>
+      </label>
+      <input type="file" id="teacherImpFile" accept=".xlsx,.xls,.xlsm,.csv,.tsv,.txt" hidden>
+      <div class="imp" id="teacherImpRes" hidden role="status"></div>
+    </div>
     <form class="card clsform" id="teacherForm" hidden novalidate>
       <input class="inp" id="teacherName" type="text" placeholder="نام و نام خانوادگی معلم" aria-label="نام معلم" maxlength="80" autocomplete="name" required>
       <input class="inp" id="teacherNationalId" type="text" inputmode="numeric" placeholder="کد ملی ۱۰ رقمی" aria-label="کد ملی معلم" maxlength="10" autocomplete="off" required>
@@ -812,11 +838,21 @@ body[data-view=home] #homeMenuBtn{display:flex}
         </div>
         <div class="member-drawer-backdrop" id="memberDrawerBackdrop" hidden></div>
         <aside class="member-drawer" id="memberDrawer" hidden aria-label="منوی حساب کاربری">
-          <div class="member-drawer-head"><b>Neduca</b><button type="button" id="memberDrawerClose" aria-label="بستن منو">×</button></div>
-          <button type="button" class="member-drawer-item active" id="memberHomeTab"><i class="ico" data-i="home"></i>صفحه اصلی</button>
-          <button type="button" class="member-drawer-item" id="memberSettingsTab"><i class="ico" data-i="settings"></i>تنظیمات</button>
-          <button type="button" class="member-drawer-item" id="memberLogoutBtn"><i class="ico" data-i="logout"></i>خروج از حساب</button>
+          <div class="member-drawer-head"><div class="member-drawer-brand"><img id="memberDrawerLogo" alt="لوگوی Neduca"><b>Neduca</b></div><button type="button" id="memberDrawerClose" aria-label="بستن منو">×</button></div>
+          <p class="menu-caption">دسترسی سریع</p>
+          <button type="button" class="member-drawer-item" id="memberHomeTab"><i class="ico" data-i="home"></i><span>اطلاعات من</span><small>نمایش حساب کاربری</small></button>
+          <button type="button" class="member-drawer-item" id="memberClassesTab"><i class="ico" data-i="presentation"></i><span id="memberClassesTabText">کلاس‌های من</span><small id="memberClassesTabHint">کلاس‌های اختصاص‌یافته</small></button>
+          <button type="button" class="member-drawer-item" id="memberGuideTab"><i class="ico" data-i="info"></i><span>راهنما</span><small>راهنمای استفاده از سامانه</small></button>
+          <p class="menu-caption" style="margin-top:18px">مدیریت حساب</p>
+          <button type="button" class="member-drawer-item" id="memberSettingsTab"><i class="ico" data-i="settings"></i><span>تنظیمات</span><small>ترجیحات حساب</small></button>
+          <button type="button" class="member-drawer-item menu-logout" id="memberLogoutBtn"><i class="ico" data-i="logout"></i><span>خروج از حساب</span></button>
+          <div class="menu-foot">پنل اعضای مدرسه<br><b style="color:var(--accent);direction:ltr;display:inline-block">Neduca</b></div>
         </aside>
+        <section id="memberGuidePanel" class="subcard" hidden style="margin-bottom:12px">
+          <h3 id="memberGuideTitle" style="margin:0 0 12px">راهنمای استفاده از Neduca</h3>
+          <div id="memberGuideText" style="line-height:2;color:var(--text)"></div>
+          <button class="btn primary" id="memberInfoBtn" type="button" style="width:100%;margin-top:16px">اطلاعات من</button>
+        </section>
         <section id="memberHomePanel">
           <div class="subcard"><div class="prow"><span>نام و نام خانوادگی</span><b id="memberFullName"></b></div><div class="prow"><span>نقش</span><b id="memberRole"></b></div><div class="prow" id="memberGradeRow" hidden><span>پایه تحصیلی</span><b id="memberGrade"></b></div></div>
           <section id="memberClassesWrap" class="subcard" hidden style="margin-top:12px">
@@ -829,9 +865,29 @@ body[data-view=home] #homeMenuBtn{display:flex}
             <button class="btn primary" id="memberStudentEnterBtn" type="button" style="width:100%">ورود به کلاس</button>
           </section>
         </section>
-        <section id="memberSettingsPanel" class="subcard" hidden style="margin-top:12px">
-          <h3 style="margin:0 0 8px">تنظیمات حساب</h3>
-          <p style="margin:0;color:var(--muted)">برای تغییر اطلاعات حساب، با مدیر مدرسه تماس بگیرید.</p>
+        <section id="memberSettingsPanel" hidden style="margin-top:12px;display:grid;gap:12px">
+          <div class="subcard">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><i class="ico" data-i="user"></i><h3 style="margin:0">حساب کاربری</h3></div>
+            <div class="prow"><span>نام و نام خانوادگی</span><b id="memberSettingName">—</b></div>
+            <div class="prow"><span>نقش در مدرسه</span><b id="memberSettingRole">—</b></div>
+            <div class="prow"><span>مدرسه</span><b id="memberSettingSchool">—</b></div>
+            <p style="margin:10px 0 0;color:var(--muted);font-size:.85rem;line-height:1.9">برای اصلاح نام، نقش، پایه یا کلاس، با مدیر مدرسه تماس بگیرید. این اطلاعات از پرونده مدرسه دریافت می‌شود.</p>
+          </div>
+          <div class="subcard">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><i class="ico" data-i="sliders"></i><h3 style="margin:0">ترجیحات استفاده</h3></div>
+            <div class="srow"><div class="l"><b>تأیید قبل از خروج</b><small>پیش از خارج شدن از حساب، پیام تأیید نمایش داده شود.</small></div><button type="button" class="tg" id="memberConfirmLogout" role="switch" aria-label="تأیید قبل از خروج"></button></div>
+            <div class="srow"><div class="l"><b>یادآوری راهنما</b><small>نمایش راهنمای کوتاه هنگام باز کردن دوباره پنل در همین دستگاه.</small></div><button type="button" class="tg" id="memberGuideReminder" role="switch" aria-label="یادآوری راهنما"></button></div>
+          </div>
+          <div class="subcard">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><i class="ico" data-i="help"></i><h3 style="margin:0">راهنما و پشتیبانی</h3></div>
+            <p style="margin:0 0 12px;color:var(--muted);line-height:1.9">برای پرسش درباره کلاس‌ها، اطلاعات حساب یا دسترسی‌ها، با مدیر یا مسئول فناوری مدرسه هماهنگ کنید.</p>
+            <button type="button" class="btn" id="memberOpenGuide" style="width:100%">مشاهده راهنمای استفاده</button>
+          </div>
+          <div class="subcard">
+            <h3 style="margin:0 0 8px">درباره Neduca</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.9">Neduca فضای یکپارچه‌ای برای دسترسی دانش‌آموزان و معلمان به اطلاعات مدرسه و کلاس‌های آموزشی است.</p>
+            <div class="prow"><span>نسخه سامانه</span><b>آزمایشی</b></div>
+          </div>
         </section>
         <p class="err" id="memberAccountMsg" role="status"></p>
       </div>
@@ -1548,13 +1604,39 @@ function renderMemberPortal(token){
         button.addEventListener('click', () => enterMemberClass({id:button.dataset.memberEnter,name:button.dataset.memberClassName}));
       });
       $('#memberAccountMsg').textContent='';
-      $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true;
+      const isTeacher = m.role === 'teacher';
+      $('#memberGuideTitle').textContent = isTeacher ? 'راهنمای معلمان' : 'راهنمای دانش‌آموزان';
+      $('#memberGuideText').innerHTML = isTeacher
+        ? '<p>به پنل معلم در Neduca خوش آمدید. در این بخش می‌توانید کلاس‌هایی را که مدیر مدرسه به شما اختصاص داده مشاهده و مدیریت ورود به آن‌ها را انجام دهید.</p><ol style="padding-right:22px"><li><b>کلاس‌های من:</b> از منوی کناری وارد این بخش شوید تا فهرست کلاس‌های اختصاص‌یافته به شما نمایش داده شود.</li><li><b>ورود به کلاس:</b> مقابل کلاس موردنظر روی دکمه «ورود به کلاس» بزنید. اگر اتاق آنلاین هنوز به کلاس متصل نشده باشد، پیام مربوطه نمایش داده می‌شود.</li><li><b>اطلاعات من:</b> از منوی کناری می‌توانید نام، نقش و اطلاعات تحصیلی/کلاسی حساب خود را ببینید.</li><li><b>تنظیمات:</b> برای راهنمایی درباره تغییر اطلاعات حساب، با مدیر مدرسه تماس بگیرید.</li><li><b>خروج:</b> برای پایان دادن به استفاده از حساب، گزینه «خروج از حساب» را انتخاب کنید.</li></ol><p>اگر کلاسی در فهرست شما نیست یا اطلاعاتتان اشتباه است، با مدیر مدرسه هماهنگ کنید.</p>'
+        : '<p>به پنل دانش‌آموزی Neduca خوش آمدی.</p><ol style="padding-right:22px"><li>در بخش «اطلاعات من» نام، مدرسه و پایه تحصیلی خودت را ببین.</li><li>در قسمت «کلاس من»، نام کلاس نمایش داده می‌شود.</li><li>برای رفتن به کلاس، روی دکمه «ورود به کلاس» بزن. اگر کلاس هنوز به اتاق آنلاین متصل نشده باشد، پیام آن را می‌بینی.</li><li>برای خروج از حساب، منوی کناری را باز کن و «خروج از حساب» را بزن.</li></ol><p>اگر اطلاعاتت درست نیست، به مدیر مدرسه اطلاع بده.</p>';
+      const memberGuideKey='neduca-guide-seen:'+String(token)+':'+String(m.id||m.role);
+      const drawerLogo=$('#memberDrawerLogo'); const siteLogo=document.querySelector('.brand .neva-logo'); if(drawerLogo && siteLogo) drawerLogo.src=siteLogo.src;
       const closeMemberDrawer=()=>{ $('#memberDrawer').hidden=true; $('#memberDrawerBackdrop').hidden=true; $('#memberMenuBtn').setAttribute('aria-expanded','false'); };
+      const showMemberPanel=(panel)=>{
+        $('#memberGuidePanel').hidden=panel!=='guide'; $('#memberHomePanel').hidden=panel!=='home'; $('#memberSettingsPanel').hidden=panel!=='settings';
+        $('#memberGuideTab').classList.toggle('active',panel==='guide'); $('#memberHomeTab').classList.toggle('active',panel==='home'); $('#memberSettingsTab').classList.toggle('active',panel==='settings'); $('#memberClassesTab').classList.remove('active'); closeMemberDrawer();
+      };
       $('#memberMenuBtn').onclick=()=>{ $('#memberDrawer').hidden=false; $('#memberDrawerBackdrop').hidden=false; $('#memberMenuBtn').setAttribute('aria-expanded','true'); };
       $('#memberDrawerClose').onclick=closeMemberDrawer; $('#memberDrawerBackdrop').onclick=closeMemberDrawer;
-      $('#memberHomeTab').onclick=()=>{ $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true; $('#memberHomeTab').classList.add('active'); $('#memberSettingsTab').classList.remove('active'); closeMemberDrawer(); };
-      $('#memberSettingsTab').onclick=()=>{ $('#memberHomePanel').hidden=true; $('#memberSettingsPanel').hidden=false; $('#memberSettingsTab').classList.add('active'); $('#memberHomeTab').classList.remove('active'); closeMemberDrawer(); };
-      $('#memberLogoutBtn').onclick=()=>{ closeMemberDrawer(); $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberStudentClassAction').hidden=true; $('#memberGradeRow').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
+      $('#memberGuideTab').onclick=()=>showMemberPanel('guide');
+      $('#memberHomeTab').onclick=()=>showMemberPanel('home');
+      $('#memberInfoBtn').onclick=()=>showMemberPanel('home');
+      $('#memberSettingsTab').onclick=()=>showMemberPanel('settings');
+      $('#memberClassesTabText').textContent=isStudent?'کلاس من':'کلاس‌های من';
+      $('#memberClassesTabHint').textContent=isStudent?'مشاهده کلاس آموزشی':'کلاس‌های اختصاص‌یافته';
+      $('#memberClassesTab').hidden=!(isStudent || isTeacher);
+      $('#memberClassesTab').onclick=()=>{showMemberPanel('home');setTimeout(()=>{const target=isStudent?$('#memberStudentClassAction'):$('#memberClassesWrap');if(target&&!target.hidden)target.scrollIntoView({behavior:'smooth',block:'center'});},80);};
+      const memberPrefsKey='neduca-member-prefs';
+      let memberPrefs={confirmLogout:true,guideReminder:false};
+      try{memberPrefs=Object.assign(memberPrefs,JSON.parse(localStorage.getItem(memberPrefsKey)||'{}'));}catch{}
+      const paintMemberPref=(id,key)=>{const el=$(id);el.classList.toggle('on',!!memberPrefs[key]);el.setAttribute('aria-checked',String(!!memberPrefs[key]));};
+      const bindMemberPref=(id,key)=>{$(id).onclick=()=>{memberPrefs[key]=!memberPrefs[key];localStorage.setItem(memberPrefsKey,JSON.stringify(memberPrefs));paintMemberPref(id,key);};paintMemberPref(id,key);};
+      bindMemberPref('#memberConfirmLogout','confirmLogout'); bindMemberPref('#memberGuideReminder','guideReminder');
+      $('#memberSettingName').textContent=m.full_name||'—'; $('#memberSettingRole').textContent=roleLabels[m.role]||'عضو'; $('#memberSettingSchool').textContent=$('#memberSchoolHeading').textContent||'—';
+      $('#memberOpenGuide').onclick=()=>showMemberPanel('guide');
+      if(!localStorage.getItem(memberGuideKey) || memberPrefs.guideReminder){ showMemberPanel('guide'); localStorage.setItem(memberGuideKey,'1'); }
+      else showMemberPanel('home');
+      $('#memberLogoutBtn').onclick=()=>{ if(memberPrefs.confirmLogout && !confirm('از حساب کاربری خارج می‌شوید؟')) return; closeMemberDrawer(); $('#memberDetails').hidden=true; $('#memberLoginForm').hidden=false; $('#memberGuidePanel').hidden=true; $('#memberHomePanel').hidden=false; $('#memberSettingsPanel').hidden=true; $('#memberClasses').innerHTML=''; $('#memberClassesWrap').hidden=true; $('#memberStudentClassAction').hidden=true; $('#memberGradeRow').hidden=true; $('#memberNationalId').value=''; $('#memberLoginErr').textContent=''; };
       $('#memberLoginForm').hidden=true; $('#memberDetails').hidden=false;
     }catch(err){$('#memberLoginErr').textContent=err.message||'ورود انجام نشد. دوباره تلاش کنید.';}
     finally{btn.disabled=false;btn.textContent='ورود';}
@@ -1741,6 +1823,59 @@ async function handleFile(file) {
       : 'خواندن فایل ممکن نشد. از سالم بودن فایل مطمئن شوید.', 'bad');
   }
 }
+/* ---------- وارد کردن گروهی معلم‌ها از اکسل / CSV ---------- */
+function showTeacherImp(html,type){const r=$('#teacherImpRes');r.className='imp '+type;r.innerHTML=html;r.hidden=false;}
+function downloadTeacherTemplate(){
+  const headers=['نام و نام خانوادگی','کد ملی'];
+  loadXlsx().then(X=>{const wb=X.utils.book_new();const ws=X.utils.aoa_to_sheet([headers,['نام معلم نمونه','0012345678']]);X.utils.book_append_sheet(wb,ws,'معلم‌ها');X.writeFile(wb,'teachers-template.xlsx');})
+    .catch(()=>showTeacherImp('برای ساخت فایل نمونه اتصال اینترنت لازم است.','bad'));
+}
+async function importTeachersFile(file){
+  $('#teacherImpRes').hidden=true;if(!file)return;
+  if(file.size>5*1024*1024)return showTeacherImp('حجم فایل بیشتر از ۵ مگابایت است.','bad');
+  const ext=file.name.split('.').pop().toLowerCase();
+  try{
+    let rows;
+    if(['csv','tsv','txt'].includes(ext))rows=parseCsv(await readText(file));
+    else if(['xlsx','xls','xlsm'].includes(ext)){const X=await loadXlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});}
+    else return showTeacherImp('فقط فایل اکسل یا CSV پذیرفته می‌شود.','bad');
+    let hi=-1,cols=null;
+    for(let i=0;i<Math.min(rows.length,10);i++){const m={};(rows[i]||[]).forEach((h,j)=>{const k=mapHeader(h);if(k&&!(k in m))m[k]=j;});if('nid'in m&&('full'in m||'first'in m||'last'in m)){hi=i;cols=m;break;}}
+    if(hi<0)return showTeacherImp('ستون «نام و نام خانوادگی» و «کد ملی» پیدا نشد. از فایل نمونه استفاده کنید.','bad');
+    if(rows.length-hi-1>2000)return showTeacherImp('حداکثر ۲۰۰۰ ردیف در هر بار قابل وارد کردن است.','bad');
+    const get=(r,k)=>k in cols?toEn(String(r[cols[k]]==null?'':r[cols[k]])).trim():'';
+    const existing=new Set(teachersCache.map(t=>String(t.national_id||t.nationalId||'').replace(/\D/g,''))),seen=new Set(),add=[],bad=[];let dup=0;
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i]||[];if(!r.some(c=>String(c==null?'':c).trim()!==''))continue;
+      const name=('full'in cols?get(r,'full'):[get(r,'first'),get(r,'last')].filter(Boolean).join(' ')).trim();
+      let nid=get(r,'nid').replace(/\D/g,'');if(nid.length>=8&&nid.length<10)nid=nid.padStart(10,'0');
+      if(!name){bad.push([i+1,'نام خالی است']);continue;}
+      if(!validNid(nid)){bad.push([i+1,'کد ملی معتبر نیست']);continue;}
+      if(existing.has(nid)||seen.has(nid)){dup++;continue;}
+      seen.add(nid);add.push({name:name.slice(0,80),national_id:nid});
+    }
+    let saved=0,failed=[];
+    for(let i=0;i<add.length;i++){
+      try{await callMemberApi({action:'upsert',member:{full_name:add[i].name,national_id:add[i].national_id,role:'teacher'}});saved++;}
+      catch(e){failed.push([add[i].name,e.message||'ذخیره نشد']);}
+    }
+    if(saved)await loadTeachers();
+    renderTeachers();
+    const notes=[];if(dup)notes.push(fa(dup)+' مورد تکراری رد شد');if(bad.length)notes.push(fa(bad.length)+' ردیف نامعتبر رد شد');if(failed.length)notes.push(fa(failed.length)+' مورد ذخیره نشد');
+    let html='<b>'+ (saved?fa(saved)+' معلم اضافه شد.':'معلم جدیدی اضافه نشد.')+'</b>'+(notes.length?'<div>'+notes.join(' · ')+'</div>':'');
+    const errors=bad.map(x=>['ردیف '+fa(x[0]),x[1]]).concat(failed);
+    if(errors.length)html+='<ul>'+errors.slice(0,50).map(x=>'<li>'+esc(x[0])+': '+esc(x[1])+'</li>').join('')+(errors.length>50?'<li>و '+fa(errors.length-50)+' مورد دیگر</li>':'')+'</ul>';
+    showTeacherImp(html,failed.length||bad.length?'warn':saved?'ok':'warn');
+    if(saved)toast(fa(saved)+' معلم اضافه شد');
+  }catch(e){showTeacherImp(e&&e.message==='net'?'برای خواندن فایل اکسل اتصال اینترنت لازم است. فایل را به CSV تبدیل کنید یا دوباره امتحان کنید.':'خواندن فایل ممکن نشد. از سالم بودن فایل مطمئن شوید.','bad');}
+}
+$('#teacherImpFile').onchange=e=>{const f=e.target.files[0];e.target.value='';importTeachersFile(f);};
+const teacherDrop=$('#teacherDrop');
+['dragenter','dragover'].forEach(t=>teacherDrop.addEventListener(t,e=>{e.preventDefault();teacherDrop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>teacherDrop.addEventListener(t,e=>{e.preventDefault();teacherDrop.classList.remove('over');}));
+teacherDrop.addEventListener('drop',e=>importTeachersFile(e.dataTransfer.files[0]));
+$('#teacherTplBtn').onclick=downloadTeacherTemplate;
+
 const TPL_B64 = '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';
 function downloadTemplate() {   /* فایل نمونه‌ی آماده؛ بدون نیاز به اینترنت */
   const bin = atob(TPL_B64), u8 = new Uint8Array(bin.length);
