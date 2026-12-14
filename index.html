@@ -1525,7 +1525,7 @@ function renderMemberPortal(token){
     try{
       const {data,error}=await supabaseClient.functions.invoke('roomino-members',{body:{action:'login',school_token:activeMemberToken,national_id:nid}});
       if(error) throw error; if(data?.error) throw new Error(data.error); const m=data.member;
-      $('#memberFullName').textContent=m.full_name; $('#memberSchoolName').textContent=m.school_name; $('#memberRole').textContent=roleLabels[m.role]||'عضو';
+      $('#memberFullName').textContent=m.full_name; $('#memberRole').textContent=roleLabels[m.role]||'عضو';
       const assignedClasses = Array.isArray(m.classes) ? m.classes : (m.class ? [m.class] : []);
       const classesWrap = $('#memberClassesWrap');
       const grade = m.grade || m.grade_name || m.base || '';
