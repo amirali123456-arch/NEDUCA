@@ -988,7 +988,7 @@ const CONFIG = {
   contact: { email: '', phone: '', telegram: '', instagram: '', hours: '' },
   teacher: 'نام مدرس',
   classLink: 'https://meet.example.com/my-class',
-  classRoomEnabled: false,   /* true = فعال‌کردن دوباره‌ی اتاق کلاس آنلاین */
+  classRoomEnabled: true,   /* اتاق کلاس از مسیر ورود معتبر اعضای مدرسه فعال است */
   allowGuest: false,   /* false = فقط ورود با نام کاربری */
   /* کاربران نمونه: نام کاربری لاتین و حداقل ۳ حرف. توجه: این فهرست داخل فایل دیده می‌شود و امن نیست. */
   users: [
@@ -1565,12 +1565,26 @@ let activeMemberToken='';
 let deputyAdminToken='';
 let deputySession=false;
 let deputyReturnHash='';
-const roleLabels={manager:'مدیر',teacher:'معلم',student:'دانش‌آموز'};
+let activeMemberClass=null;
+let activeMemberRole='';
+let memberRoomSession=false;
+const roleLabels={manager:'مدیر',deputy:'معاون',teacher:'معلم',student:'دانش‌آموز'};
 function enterMemberClass(classInfo){
   const msg=$('#memberAccountMsg');
   if(!classInfo?.id){ msg.textContent='شناسه کلاس از سرور دریافت نشد؛ لطفاً با مدیر مدرسه تماس بگیرید.'; return; }
-  if(!CONFIG.classRoomEnabled){ msg.textContent='کلاس شما شناسایی شد، اما اتاق آنلاین هنوز به کلاس‌های مدرسه متصل نشده است.'; return; }
-  msg.textContent='اتاق فعلی سامانه هنوز به شناسه اختصاصی این کلاس متصل نیست؛ برای جلوگیری از ورود به کلاس اشتباه، ورود انجام نشد.';
+  if(!CONFIG.classRoomEnabled){ msg.textContent='اتاق کلاس در حال حاضر غیرفعال است.'; return; }
+  const memberName=$('#memberFullName')?.textContent?.trim();
+  if(!memberName || !activeMemberToken){ msg.textContent='ابتدا با حساب مدرسه وارد شوید.'; return; }
+  activeMemberClass={id:String(classInfo.id),name:String(classInfo.name||'کلاس آنلاین')};
+  activeMemberRole=window.__neducaMemberRole||'';
+  memberRoomSession=true;
+  state.name=memberName;
+  state.account={name:memberName,role:activeMemberRole,schoolToken:activeMemberToken};
+  $('#roomName').textContent=activeMemberClass.name;
+  $('#roomMetaLine').textContent=(roleLabels[activeMemberRole]||'عضو')+' · '+($('#memberSchoolHeading')?.textContent||'Neduca');
+  $('#roomSettingsBtn').hidden=activeMemberRole==='student';
+  $('#memberAccountMsg').textContent='';
+  go('room');
 }
 function renderMemberPortal(token){
   activeMemberToken=token;
@@ -1605,6 +1619,7 @@ function renderMemberPortal(token){
       const {data,error}=await supabaseClient.functions.invoke('roomino-members',{body:{action:'login',school_token:activeMemberToken,national_id:nid}});
       if(error) throw error; if(data?.error) throw new Error(data.error); const m=data.member;
       const isDeputy = m.role === 'teacher' && m.is_deputy === true;
+      window.__neducaMemberRole = isDeputy ? 'deputy' : (m.role || '');
       deputyAdminToken = isDeputy ? (m.admin_token || '') : '';
       deputySession = false;
       $('#memberAdminPanelBtn').hidden = !isDeputy;
@@ -2087,6 +2102,7 @@ guestForm.onsubmit = e => {
 };
 
 /* ---------- کلاس ---------- */
+/* نکته فنی: این نسخه ورود امن اعضا و رابط کلاس را به هم متصل می‌کند؛ پیام‌ها، تخته و رسانه هنوز همگام‌سازی زنده بین دستگاه‌ها ندارند و برای آن باید مجوز Realtime و WebRTC سمت سرور تکمیل شود. */
 const STUDENTS = ['سارا', 'علی', 'مهدی', 'نگار', 'رضا', 'مینا', 'امیر', 'هانیه'];
 let timerId = null, secs = 0, inRoom = false, wl = null;
 const cv = $('#board'), ctx = cv.getContext('2d');
@@ -2179,6 +2195,8 @@ function disableLocalMic(){micEnabled=false;if(micFrame)cancelAnimationFrame(mic
 
 function enterRoom() {
   if (inRoom) return; inRoom = true;
+  if(activeMemberClass){ $('#roomName').textContent=activeMemberClass.name; $('#roomMetaLine').textContent=(roleLabels[activeMemberRole]||'عضو')+' · کلاس مدرسه'; }
+  else $('#roomName').textContent=CONFIG.className;
   secs = 0; $('#timer').textContent = fmt(0);
   timerId = setInterval(() => { secs++; $('#timer').textContent = fmt(secs); }, 1000);
   renderSpeaker(false);
@@ -2206,8 +2224,8 @@ $('#cCam').onclick = e => {e.currentTarget.classList.toggle('off');toast(e.curre
 $('#cHand').onclick = e => { e.currentTarget.classList.toggle('on'); beep(660); };
 $('#cShare').onclick = async () => {if(!navigator.mediaDevices?.getDisplayMedia){toast('اشتراک صفحه در این مرورگر پشتیبانی نمی‌شود');return;}try{const stream=await navigator.mediaDevices.getDisplayMedia({video:true});toast('اشتراک صفحه در این پیش‌نمایش فقط روی دستگاه شما فعال شد');stream.getTracks().forEach(t=>t.addEventListener('ended',()=>toast('اشتراک صفحه پایان یافت')));}catch(e){toast('اشتراک صفحه لغو شد');}};
 $('#rBack')?.addEventListener('click',()=>$('#cLeave').click());
-$('#roomSettingsBtn').onclick=()=>toast('تنظیمات کلاس به‌زودی در همین بخش اضافه می‌شود');
-$('#cLeave').onclick = () => { if (SET.confirmLeave && !confirm('از کلاس خارج می‌شوید؟')) return; go('home'); };
+$('#roomSettingsBtn').onclick=()=>{ if(memberRoomSession && activeMemberRole==='student'){toast('تنظیمات مدیریتی فقط برای کادر آموزشی فعال است');return;} toast('پنل تنظیمات مدیریتی کلاس هنوز به سرویس همگام‌سازی متصل نشده است'); };
+$('#cLeave').onclick = () => { if (SET.confirmLeave && !confirm('از کلاس خارج می‌شوید؟')) return; if(memberRoomSession && activeMemberToken){ memberRoomSession=false; activeMemberClass=null; go('school='+activeMemberToken); } else go('home'); };
 
 
 /* ---------- تنظیمات ---------- */
